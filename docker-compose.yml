@@ -1,0 +1,50 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: copilot
+      POSTGRES_PASSWORD: copilot
+      POSTGRES_DB: copilot
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U copilot -d copilot"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  insurer:
+    build: .
+    command: ["npx", "tsx", "scripts/mock-insurer.ts"]
+    environment:
+      MOCK_INSURER_PORT: "4010"
+      INSURER_API_KEY: dev-insurer-key
+    ports:
+      - "4010:4010"
+
+  api:
+    build: .
+    command: ["sh", "-c", "npx tsx scripts/setup-db.ts && npx tsx src/server.ts"]
+    environment: &app-env
+      DATABASE_URL: postgres://copilot:copilot@db:5432/copilot
+      INSURER_BASE_URL: http://insurer:4010
+      INSURER_API_KEY: dev-insurer-key
+      INSURER_WEBHOOK_SECRET: dev-webhook-secret
+      LLM_PROVIDER: ${LLM_PROVIDER:-offline}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # The worker retries until the API container has created the tables.
+  worker:
+    build: .
+    command: ["npx", "tsx", "src/workflows/worker-main.ts"]
+    environment: *app-env
+    depends_on:
+      api:
+        condition: service_started

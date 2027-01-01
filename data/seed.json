@@ -1,0 +1,40 @@
+{
+  "policies": [
+    {
+      "id": "ACME-GH-2027",
+      "name": "Acme Corp Group Health Policy 2027",
+      "sum_insured": 500000,
+      "room_rent_limit": 5000,
+      "maternity_limit": 75000,
+      "reimbursement_window_days": 30,
+      "document": "data/policies/acme-group-health.md"
+    }
+  ],
+  "employees": [
+    { "id": "EMP-1001", "name": "Asha Verma", "email": "asha.verma@acme.test", "policy_id": "ACME-GH-2027" },
+    { "id": "EMP-1002", "name": "Ravi Kumar", "email": "ravi.kumar@acme.test", "policy_id": "ACME-GH-2027" },
+    { "id": "EMP-1003", "name": "Meera Iyer", "email": "meera.iyer@acme.test", "policy_id": "ACME-GH-2027" }
+  ],
+  "claims": [
+    {
+      "id": "CLM-24001",
+      "employee_id": "EMP-1001",
+      "claim_type": "REIMBURSEMENT",
+      "hospital": "Sunrise Hospital",
+      "admission_date": "2026-12-12",
+      "amount": 42000,
+      "status": "UNDER_REVIEW",
+      "insurer_ref": "INS-900101"
+    },
+    {
+      "id": "CLM-24002",
+      "employee_id": "EMP-1002",
+      "claim_type": "CASHLESS",
+      "hospital": "City Care Hospital",
+      "admission_date": "2026-12-20",
+      "amount": 118000,
+      "status": "APPROVED",
+      "insurer_ref": "INS-900102"
+    }
+  ]
+}
